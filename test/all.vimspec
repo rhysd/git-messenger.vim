@@ -160,6 +160,45 @@ Describe git-messenger.vim
             Assert IsNone(GetPopupNoWait())
         End
 
+        It stays open when an unrelated floating window takes focus (#86)
+            if !has('nvim')
+                return
+            endif
+
+            GitMessenger
+            Assert IsNotNone(GetPopup())
+            let p = GetPopupNoWait()
+            let popup_id = p.win_id
+            let opts = {'relative': 'editor', 'row': 0, 'col': 0, 'width': 10, 'height': 1}
+            let float = nvim_open_win(nvim_create_buf(v:false, v:true), v:true, opts)
+
+            Assert Equals(win_getid(), float)
+            Assert True(nvim_win_is_valid(popup_id) ? 1 : 0)
+            call nvim_win_close(float, v:true)
+        End
+
+        It can regain focus after a temporary floating window closes (#86)
+            if !has('nvim')
+                return
+            endif
+
+            GitMessenger
+            Assert IsNotNone(GetPopup())
+            GitMessenger
+            Assert Exists('b:__gitmessenger_popup')
+            let popup_id = win_getid()
+            let opts = {'relative': 'editor', 'row': 0, 'col': 0, 'width': 10, 'height': 1}
+            let float = nvim_open_win(nvim_create_buf(v:false, v:true), v:true, opts)
+
+            Assert Equals(win_getid(), float)
+            Assert True(nvim_win_is_valid(popup_id) ? 1 : 0)
+            call nvim_win_close(float, v:true)
+            Assert Equals(win_getid(), popup_id)
+
+            vnew
+            Assert IsNone(GetPopupNoWait())
+        End
+
         It is closed on BufLeave in popup window (#13)
             GitMessenger
             Assert IsNotNone(GetPopup())
