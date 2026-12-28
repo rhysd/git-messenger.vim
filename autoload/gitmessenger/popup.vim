@@ -208,7 +208,9 @@ function! s:popup__open() dict abort
 
     " Ensure to close popup
     let b:__gitmessenger_popup = self
-    execute 'autocmd BufWipeout,BufLeave <buffer> call getbufvar(' . popup_bufnr . ', "__gitmessenger_popup").close()'
+    " A floating popup can lose focus without its buffer leaving the window.
+    let events = self.type ==# 'floating' ? 'BufWipeout,BufWinLeave' : 'BufWipeout,BufLeave'
+    execute 'autocmd ' . events . ' <buffer> call getbufvar(' . popup_bufnr . ', "__gitmessenger_popup").close()'
 
     if has_key(self.opts, 'enter') && !self.opts.enter
         noautocmd wincmd p

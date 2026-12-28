@@ -42,6 +42,12 @@ function! s:on_buf_enter(bufnr) abort
         return
     endif
 
+    " An unrelated floating window must not dismiss the messenger.
+    if popup.type ==# 'floating' && win_getid() != popup.win_id
+                \ && nvim_win_get_config(0).relative !=# ''
+        return
+    endif
+
     " This triggers s:on_close()
     call popup.close()
 
